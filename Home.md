@@ -102,6 +102,7 @@ Jarvis is in the center, agents around it. Each tab is a separate workspace: its
 ## Costs
 
 - Every agent is a separate Claude session. Each panel shows its cost and **Σ**, the total with its helpers.
+- The workspace tab shows the full spend of the workspace, including stopped agents and agents you deleted.
 - Jarvis picks the cheapest fitting model (`haiku`, `sonnet`, `opus`). You can change it.
 - Long context costs more. Press **COMPACT** to summarize. When a helper's context passes 200k tokens or its cost passes $10, its lead (or Jarvis) is told, and can restart it with a summary. Nothing is stopped automatically.
 
@@ -114,6 +115,7 @@ All optional. Set as environment variables before `jarvis` or `npm start`:
 | `PORT` | `7777` | Web UI port |
 | `JARVIS_AGENT_MODEL` | `sonnet` | Default model for new agents |
 | `JARVIS_AGENT_EFFORT` | `medium` | Default agent effort (`low` ... `max`) |
+| `JARVIS_LEAD_MAX_EFFORT` | `medium` | Top effort a lead may give its sub-agents; a lead also cannot give them a higher model than its own |
 | `JARVIS_ARBITER_MODEL` | `sonnet` | Jarvis model |
 | `JARVIS_ARBITER_EFFORT` | `medium` | Jarvis effort |
 | `JARVIS_PERMISSION_MODE` | `auto` | `auto`, `acceptEdits`, `default`, ... |
