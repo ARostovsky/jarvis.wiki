@@ -25,7 +25,7 @@ jarvis            # starts the server in the background and opens http://127.0.0
 
 Also: `jarvis stop|restart|status|logs`. Foreground: `npm start`.
 
-Browser tests: `npm run e2e` (Playwright, starts its own server on port 7798 with a throwaway data dir and a scripted fake of the Agent SDK, so no API calls; needs chromium, `npx playwright install chromium`).
+Browser tests: `npm run e2e` (Playwright, starts its own server on port 7798, or `E2E_PORT` to run several at once, e.g. `E2E_PORT=7810 npm run e2e`, with a throwaway data dir and a scripted fake of the Agent SDK, so no API calls; needs chromium, `npx playwright install chromium`).
 
 First goal:
 
@@ -83,7 +83,12 @@ Jarvis is in the center, agents around it. Each tab is a separate workspace: its
 
 - A workspace can point at a persistent markdown folder, shareable between workspaces. Set it in the **+** dialog or the tab's right-click menu.
 - Jarvis reads it at the start of a goal and keeps it up to date. Other agents are only *told* to read it, and to edit it only when their task asks for it. This is a prompt rule, not enforced.
+- Each workspace keeps its log in `journal/<date>-<name slug>-<id suffix>.md`. When you rename the workspace, its journal files are renamed too: Jarvis learns the new name from a note in its next message, and anything it still writes under the old name is merged into the new file at the next commit.
 - Jarvis commits the folder to git after each turn. Each workspace commits only the files its own agents changed (Jarvis and helpers); your own edits there stay uncommitted. Each commit has a short description of the change written by Jarvis, and ends with `Workspace: <name>`. Details: [docs/ARCHITECTURE.md](ARCHITECTURE).
+
+### Code blocks
+
+- Every fenced code block in the chat has a **Copy** button at its top right (shown on hover or keyboard focus, always on touch screens). One click copies the whole block.
 
 ## Safety
 
