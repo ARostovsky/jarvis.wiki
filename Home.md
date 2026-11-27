@@ -29,29 +29,20 @@ Also `jarvis stop|restart|status|logs`; foreground: `npm start`. Then click **NE
 
 ## Features
 
-- **Live map.** Jarvis in the center, agents around it, one tab per workspace. Color shows state: working, idle, waiting for approval, error, stopped.
-- **Safe by default.** Each agent works in its own git worktree on `jarvis/<agent-id>`; you review and merge. Nothing is lost silently, workspaces are archived, not deleted.
-- **Approvals.** Agents run in Claude Code's `auto` mode; only what its classifier cannot decide shows up as an ALLOW / DENY card.
-- **Teams.** Jarvis picks the cheapest fitting model per task; leads hire helpers; big teams fold into `+N` badges.
-- **Costs.** Cost per agent and workspace, COMPACT and RESET for long contexts, nothing stopped automatically.
-- **Notes folder.** Optional shared markdown folder Jarvis keeps current and commits to git.
-- **Connections.** The CONNECTIONS button chooses how agents reach an LLM: your Anthropic login (default) or a company gateway such as LiteLLM (base URL, key, model names), set as the default or per workspace (New workspace form, tab menu `Connection…`; changing it restarts that workspace's sessions without their old conversation). Keys live in `~/.config/jarvis/connections.json` (mode 0600) and are never sent to the browser again (the list shows only the last 4 characters of the key). See [docs/GUIDE.md](GUIDE#connections).
-- **Jobs panel.** Long jobs (CI, training, deploys) show above Jarvis's chat, polled by small approved scripts called job sources: no agent and no tokens per poll. With several job sources the panel has one tab per job source, with failed and running counts; a tab lights up when its jobs changed since you last opened it. Drag a tab, or press Alt+Left or Alt+Right on it, to reorder the tabs; the order is kept per workspace and new job sources join at the end. Right-click a tab (or press Delete, or the context-menu key) to close it: that only hides the tab, the job source is still polled and its jobs stay watched. The `+` at the right end of the tab bar lists the approved job sources without a tab and opens one again (an empty tab when it has no jobs here); an amber dot on the `+` means a hidden job source changed. With nothing left to add the `+` is greyed out and its hint says to ask the agent to create a job source. The last open tab cannot be closed. Jarvis hears about state changes in one batched message. See [docs/JOB-SOURCES.md](JOB-SOURCES). To build one, see the [job source skill](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/SKILL.md) and its [runnable examples](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/examples/README.md).
-- **Open items panel.** With a notes folder, the workspace's `open-items.md` shows above the chat; it is read-only: tell Jarvis in chat that something is done and it edits the file.
-- **Claude health dot** (bottom left): from your own agent runs plus the Claude API and Claude Code components of Anthropic's status page. Green works, amber slow or degraded API, red auth, network or server error, grey unknown (no run yet).
-- **Local only.** Listens on `127.0.0.1`, rejects other origins; every event is on disk, so restarts lose nothing.
+- **Live map.** Jarvis in the center, agents around it, one tab per workspace, color shows state. [Details](USAGE#what-you-see)
+- **Safe by default.** Each agent works in its own git worktree; you review and merge; nothing is lost silently. [Details](USAGE#safety)
+- **Approvals.** Only what Claude Code's `auto` classifier cannot decide shows up as an ALLOW / DENY card. [Details](USAGE#approvals)
+- **Teams.** Jarvis picks the cheapest fitting model per task; leads hire helpers. [Details](USAGE#big-teams)
+- **Costs.** Cost per agent and workspace, COMPACT and RESET for long contexts. [Details](USAGE#costs)
+- **Notes folder.** Optional shared markdown folder Jarvis keeps current and commits to git. [Details](NOTES)
+- **Connections.** Your Anthropic login or a company gateway such as LiteLLM, per workspace. [Details](USAGE#connections)
+- **Jobs panel.** Long jobs (CI, training, deploys) polled by small approved scripts, with no tokens per poll. [Details](USAGE#panels-and-jobs), [contract](JOB-SOURCES), [skill](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/SKILL.md) and [examples](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/examples/README.md)
+- **Voice input** (optional, off by default). Push-to-talk with a local Whisper model. [Details](VOICE)
+- **Open items panel.** The workspace's `open-items.md` above the chat, read-only. [Details](NOTES#open-items)
+- **Claude health dot** (bottom left). Whether your Claude access works. [Details](USAGE#claude-health-dot)
+- **Local only.** Listens on `127.0.0.1`, every event is on disk. [Details](USAGE#safety)
 
-Details, screenshots and all behavior: [docs/GUIDE.md](GUIDE).
-
-## Voice input (optional)
-
-Off by default. A mic button next to SEND turns speech into text with a local Whisper model (faster-whisper); audio stays on your machine and is never stored.
-
-1. Needs Linux with PipeWire (`pw-record`) and a GPU for `large-v3` (about 4 GB VRAM; CPU falls back to a slower model).
-2. Run `voice/setup.sh` (creates `voice/.venv`, fetches the models).
-3. Start Jarvis with `JARVIS_VOICE=1` (`cpu` forces CPU).
-
-Hold the mic button, `Ctrl+Space` in the input box or `Alt+V` anywhere; release to transcribe and send to the agent selected when you started (`JARVIS_VOICE_AUTOSEND=0` puts the text into the input box instead). Cancel with `Esc`, a short press (under 0.4 s), or by dragging the pointer away from the button before releasing. Bias recognition toward your own terms with `JARVIS_VOICE_PROMPT` (appended to a built-in list; `JARVIS_VOICE_PROMPT_DEFAULT=0` drops the built-in list). More in [docs/GUIDE.md](GUIDE#voice-input-optional).
+Details, screenshots and all behavior: [docs/USAGE.md](USAGE).
 
 ## Settings
 
@@ -69,7 +60,7 @@ All optional, set as environment variables before `jarvis` or `npm start`. Data 
 | `JARVIS_JOBS` | `1` | `0` turns off the Jobs panel, its tools and prompt text |
 | `JARVIS_OPEN_ITEMS` | `1` | `0` turns off the Open items panel and its prompt text |
 
-The full list (effort, plugins, reset bounds, Claude binary, job sources folder, every voice variable) is in [docs/GUIDE.md](GUIDE#settings).
+The full list (effort, plugins, reset bounds, Claude binary, job sources folder, every voice variable) is in [docs/USAGE.md](USAGE#settings) and [docs/VOICE.md](VOICE#configuration).
 
 ## Develop
 
