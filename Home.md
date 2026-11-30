@@ -39,7 +39,7 @@ Also `jarvis stop|restart|status|logs`; foreground: `npm start`. Then click **NE
 - **Jobs panel.** Long jobs (CI, training, deploys) polled by small approved scripts, with no tokens per poll. [Details](USAGE#panels-and-jobs), [contract](JOB-SOURCES), [skill](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/SKILL.md) and [examples](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/examples/README.md)
 - **Voice input** (optional, off by default). Push-to-talk with a local Whisper model. [Details](VOICE)
 - **Open items panel.** The workspace's `open-items.md` above the chat, read-only. [Details](NOTES#open-items)
-- **Telegram** (optional, off by default). Talk to Jarvis from your phone: a topic per workspace in your private group. Set `JARVIS_TELEGRAM=1` to start it with Jarvis. [Details](TELEGRAM)
+- **Telegram** (optional, off by default). Talk to Jarvis from your phone: a topic per workspace in your private group. [Details](TELEGRAM)
 - **Claude health dot** (bottom left). Whether your Claude access works. [Details](USAGE#claude-health-dot)
 - **Local only.** Listens on `127.0.0.1`, every event is on disk. [Details](USAGE#safety)
 
