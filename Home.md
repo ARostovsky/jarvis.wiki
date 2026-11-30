@@ -56,7 +56,7 @@ All optional, set as environment variables before `jarvis` or `npm start`. Data 
 | `JARVIS_ARBITER_MODEL` | `sonnet` | Jarvis model |
 | `JARVIS_PERMISSION_MODE` | `auto` | `auto`, `acceptEdits`, `default`, ... |
 | `JARVIS_PLAYWRIGHT` | `1` | Headless browser for each agent; `headed` shows windows; `0` turns it off |
-| `JARVIS_VOICE` | unset (off) | `1` turns voice input on, `cpu` forces CPU |
+| `JARVIS_VOICE` | unset (off) | `1` turns voice input on, `cpu` forces CPU. See [docs/VOICE.md](VOICE#configuration) |
 | `JARVIS_TELEGRAM` | unset (off) | `1` starts the Telegram bridge with Jarvis. See [docs/TELEGRAM.md](TELEGRAM#start-with-jarvis) |
 | `JARVIS_VOICE_AUTOSEND` | `1` | `0` inserts the transcript into the input box instead of sending it |
 | `JARVIS_JOBS` | `1` | `0` turns off the Jobs panel, its tools and prompt text |
