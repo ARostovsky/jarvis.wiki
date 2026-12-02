@@ -63,7 +63,6 @@ All optional, set as environment variables before `jarvis` or `npm start`. Data 
 | `JARVIS_JOBS` | `1` | `0` turns off the Jobs panel, its tools and prompt text |
 | `JARVIS_OPEN_ITEMS` | `1` | `0` turns off the Open items panel and its prompt text |
 | `JARVIS_PIPELINES` | `1` | `0` turns off pipelines: no pipeline tools or prompt text. See [docs/PIPELINES.md](PIPELINES#settings) |
-| `JARVIS_PIPELINE_STATUS_S` | `600` | Seconds between two pipeline status blocks in the chat for plain moves |
 | `JARVIS_GIT_TIMEOUT_MS` | `120000` | Milliseconds before a git call of a pipeline's collect and branch steps is stopped |
 
 The full list (effort, plugins, reset bounds, Claude binary, job sources folder, every voice variable) is in [docs/USAGE.md](USAGE#settings) and [docs/VOICE.md](VOICE#configuration).
