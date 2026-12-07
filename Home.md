@@ -29,51 +29,25 @@ Also `jarvis stop|restart|status|logs`; foreground: `npm start`. Then click **NE
 
 ## Features
 
-- **Live map.** Jarvis in the center, agents around it, one tab per workspace, color shows state. [Details](USAGE#what-you-see)
-- **Safe by default.** Each agent works in its own git worktree; you review and merge; Jarvis is told early when two branches will conflict; nothing is lost silently. [Details](USAGE#safety)
-- **Approvals.** Only what Claude Code's `auto` classifier cannot decide shows up as an ALLOW / DENY card. [Details](USAGE#approvals)
-- **Teams.** Jarvis picks the cheapest fitting model per task; leads hire helpers. [Details](USAGE#big-teams)
-- **Costs.** Cost per agent and workspace, COMPACT and RESET for long contexts. [Details](USAGE#costs)
-- **Notes folder.** Optional shared markdown folder Jarvis keeps current and commits to git. [Details](NOTES)
-- **Connections.** Your Anthropic login or a company gateway such as LiteLLM, per workspace. [Details](USAGE#connections)
-- **Jobs panel.** Long jobs (CI, training, deploys) polled by small approved scripts, with no tokens per poll. [Details](USAGE#panels-and-jobs), [contract](JOB-SOURCES), [skill](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/SKILL.md) and [examples](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/examples/README.md)
-- **Pipelines.** Items go through agent steps without you, from specs in your notes folder. [Details](PIPELINES)
+- **Live map** of Jarvis and its agents, one tab per workspace.
+- **Safe by default.** Every agent works in its own git worktree; you review and merge; nothing is lost silently.
+- **Approvals, costs, teams.** ALLOW / DENY cards only when needed; cost per agent and workspace; leads hire helpers.
+- **Notes folder, open items, pipelines, jobs panel.** Shared markdown notes, specs-driven pipelines, long jobs polled without tokens.
+- **Connections.** Your Anthropic login or a company gateway such as LiteLLM, per workspace.
 - **Voice input** (optional, off by default). Push-to-talk with a local Whisper model. [Details](VOICE)
-- **Open items panel.** The workspace's `open-items.md` above the chat, read-only. [Details](NOTES#open-items)
-- **Telegram** (optional, off by default). Talk to Jarvis from your phone: a topic per workspace in your private group. [Details](TELEGRAM)
-- **Claude health dot** (bottom left). Whether your Claude access works. [Details](USAGE#claude-health-dot)
-- **Local only.** Listens on `127.0.0.1`, every event is on disk. [Details](USAGE#safety)
+- **Telegram** (optional, off by default). Talk to Jarvis from your phone, a topic per workspace. [Details](TELEGRAM)
+- **Local only.** Listens on `127.0.0.1`, every event is on disk.
 
-Details, screenshots and all behavior: [docs/USAGE.md](USAGE).
+## Docs
 
-## Settings
-
-All optional, set as environment variables before `jarvis` or `npm start`. Data lives in `~/.local/share/jarvis/` (or `$XDG_DATA_HOME/jarvis`).
-
-| Variable | Default | What it does |
-|----------|---------|--------------|
-| `PORT` | `7777` | Web UI port |
-| `JARVIS_AGENT_MODEL` | `sonnet` | Default model for new agents |
-| `JARVIS_ARBITER_MODEL` | `sonnet` | Jarvis model |
-| `JARVIS_PERMISSION_MODE` | `auto` | `auto`, `acceptEdits`, `default`, ... |
-| `JARVIS_PLAYWRIGHT` | `1` | Headless browser for each agent; `headed` shows windows; `0` turns it off |
-| `JARVIS_VOICE` | unset (off) | `1` turns voice input on, `cpu` forces CPU. See [docs/VOICE.md](VOICE#configuration) |
-| `JARVIS_TELEGRAM` | unset (off) | `1` starts the Telegram bridge with Jarvis. See [docs/TELEGRAM.md](TELEGRAM#start-with-jarvis) |
-| `JARVIS_VOICE_AUTOSEND` | `1` | `0` inserts the transcript into the input box instead of sending it |
-| `JARVIS_JOBS` | `1` | `0` turns off the Jobs panel, its tools and prompt text |
-| `JARVIS_OPEN_ITEMS` | `1` | `0` turns off the Open items panel and its prompt text |
-| `JARVIS_PIPELINES` | `1` | `0` turns off pipelines: no pipeline tools or prompt text. See [docs/PIPELINES.md](PIPELINES#settings) |
-| `JARVIS_GIT_TIMEOUT_MS` | `120000` | Milliseconds before a git call of a pipeline's collect and branch steps is stopped |
-
-The full list (effort, plugins, reset bounds, Claude binary, job sources folder, every voice variable) is in [docs/USAGE.md](USAGE#settings) and [docs/VOICE.md](VOICE#configuration).
-
-## Develop
-
-`npm run check` (tsc), `npm test`, `npm run e2e` (Playwright with a fake SDK, no API calls). Internals, the HTTP API and recipes: [docs/ARCHITECTURE.md](ARCHITECTURE).
-
-## Token report
-
-`node scripts/token-report.ts [dataDir]` prints tokens, cost and context size per agent from the event logs, to compare consumption before and after a change.
+- [docs/USAGE.md](USAGE): everything the screen shows, safety, costs, and all settings (environment variables, defaults, data folder).
+- [docs/VOICE.md](VOICE): voice input setup and every voice setting.
+- [docs/TELEGRAM.md](TELEGRAM): Telegram bridge.
+- [docs/NOTES.md](NOTES): notes folder and open items.
+- [docs/PIPELINES.md](PIPELINES): pipelines.
+- [docs/JOB-SOURCES.md](JOB-SOURCES): job source contract, with a [skill](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/SKILL.md) and [examples](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/examples/README.md).
+- [docs/HARNESS.md](HARNESS): agent turn and spend limits, verdict parsing and an optional gate.
+- [docs/ARCHITECTURE.md](ARCHITECTURE): internals, HTTP API, tests (`npm run check`, `npm test`, `npm run e2e`), the token report script.
 
 ## License
 
