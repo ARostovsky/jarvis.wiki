@@ -40,13 +40,13 @@ Also `jarvis stop|restart|status|logs`; foreground: `npm start`. Then click **NE
 
 ## Docs
 
-- [docs/USAGE.md](USAGE): everything the screen shows, safety, costs, and all settings (environment variables, defaults, data folder).
-- [docs/VOICE.md](VOICE): voice input setup and every voice setting.
-- [docs/TELEGRAM.md](TELEGRAM): Telegram bridge.
+- [docs/HARNESS.md](HARNESS): agent turn and spend limits, verdict parsing and an optional gate.
+- [docs/JOB-SOURCES.md](JOB-SOURCES): job source contract, with a [skill](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/SKILL.md) and [examples](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/examples/README.md).
 - [docs/NOTES.md](NOTES): notes folder and open items.
 - [docs/PIPELINES.md](PIPELINES): pipelines.
-- [docs/JOB-SOURCES.md](JOB-SOURCES): job source contract, with a [skill](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/SKILL.md) and [examples](https://github.com/ARostovsky/jarvis/blob/main/templates/job-source/examples/README.md).
-- [docs/HARNESS.md](HARNESS): agent turn and spend limits, verdict parsing and an optional gate.
+- [docs/TELEGRAM.md](TELEGRAM): Telegram bridge.
+- [docs/USAGE.md](USAGE): everything the screen shows, safety, costs, and all settings (environment variables, defaults, data folder).
+- [docs/VOICE.md](VOICE): voice input setup and every voice setting.
 - [docs/ARCHITECTURE.md](ARCHITECTURE): internals, HTTP API, tests (`npm run check`, `npm test`, `npm run e2e`), the token report script.
 
 ## License
