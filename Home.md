@@ -30,7 +30,7 @@ Also `jarvis stop|restart|status|logs`; foreground: `npm start`. Then click **NE
 ## Features
 
 - **Live map.** Jarvis in the center, agents around it, one tab per workspace, color shows state. [Details](USAGE#what-you-see)
-- **Safe by default.** Each agent works in its own git worktree; you review and merge; nothing is lost silently. [Details](USAGE#safety)
+- **Safe by default.** Each agent works in its own git worktree; you review and merge; Jarvis is told early when two branches will conflict; nothing is lost silently. [Details](USAGE#safety)
 - **Approvals.** Only what Claude Code's `auto` classifier cannot decide shows up as an ALLOW / DENY card. [Details](USAGE#approvals)
 - **Teams.** Jarvis picks the cheapest fitting model per task; leads hire helpers. [Details](USAGE#big-teams)
 - **Costs.** Cost per agent and workspace, COMPACT and RESET for long contexts. [Details](USAGE#costs)
