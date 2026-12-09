@@ -1,6 +1,6 @@
 _Generated from [`README.md`](https://github.com/ARostovsky/jarvis/blob/main/README.md) in the repo; edit it there._
 
-[![CI](https://github.com/ARostovsky/jarvis/actions/workflows/ci.yml/badge.svg)](https://github.com/ARostovsky/jarvis/actions/workflows/ci.yml)
+[![CI](https://github.com/ARostovsky/jarvis/actions/workflows/ci.yml/badge.svg)](https://github.com/ARostovsky/jarvis/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/ARostovsky/jarvis)](https://github.com/ARostovsky/jarvis/releases)
 
 # Jarvis
 
