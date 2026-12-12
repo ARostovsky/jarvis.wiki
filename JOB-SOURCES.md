@@ -77,9 +77,11 @@ One JSON object on stdout, exit code 0:
 | `link` | string | no | http(s) only; makes the id a link |
 | `costUsd` | number or null | no | Slow field by convention (`slow_fields: {"cost": ...}`; `cost` means `costUsd`). Shown with its fetch time (`$12.40 (as of 14:05)`). Not rendered when the job source has no such field or has not returned it yet |
 | `error` | string | no | Per-row failure (unknown id, not found) |
+| `fields` | object | no | Free key/value cells for the columns of a pipeline [check](PIPELINES#checks). Flat: at most 20 keys, a key matches `[a-z][a-z0-9_]{0,23}`, a value is a string (at most 200 chars), a finite number or true/false. A bad key or value is dropped with a warning. Not a slow field. The Jobs panel does not show it |
 
 Rules:
 
+- A pipeline check polls a job source like a watch does and shows `fields` and the standard fields as columns; it needs no change in the manifest. A job source used for checks gets one id per item, so set `maxIds` high enough and keep `idPattern` as strict as the ids are.
 - Unknown fields are ignored. An absent field is never filled in or guessed.
 - In a slow run, a field outside `--fields` is dropped. In a fast run, fields listed in `slow_fields` are dropped the same way.
 - Adding an optional field is not a version change. Removing or renaming a field, adding a required one, or changing the meaning of `state` makes a new major version; Jarvis then reads the old one for at least one release.
@@ -113,7 +115,7 @@ Rules:
 
 | Field | Default | Meaning |
 |---|---|---|
-| `schema` | required | `1` |
+| `schema` | `1` | Manifest format version, a positive integer; missing reads as 1; keep it explicit. Jarvis is at `1`. A newer one is refused (update Jarvis); an older one Jarvis still reads warns with the changes since it, in `job-source-check`, on the approval card and in the dialog (an approved one keeps running and shows a note in the Jobs panel). Jarvis never rewrites the file: migrate by hand with [FORMAT-CHANGES.md](FORMAT-CHANGES). The approval record keeps the version it was approved with. Adding an optional manifest field is not a bump. Not the `schema` of the output below. |
 | `name` | required | `^[a-z0-9][a-z0-9-]{0,39}$`, equals the folder name |
 | `kind` | `jobs` | Panel kind the output feeds. v1 accepts only `jobs`; any other value is refused |
 | `description` | required | One line, shown to the user and in `list_job_sources` |
