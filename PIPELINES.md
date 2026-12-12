@@ -16,6 +16,7 @@ This page is the reference. `templates/pipelines/SKILL.md` repeats the schema fo
 - [Branches and worktrees](#branches-and-worktrees)
 - [Agent reuse](#agent-reuse)
 - [Serial step and queue](#serial-step-and-queue)
+- [Auto-advance](#auto-advance)
 - [Watch steps](#watch-steps)
 - [Checks](#checks)
 - [Escalation, caps and budget](#escalation-caps-and-budget)
@@ -64,6 +65,7 @@ A spec is one YAML file. Every key not in this table is an error.
 | `base` | `main` | The branch the work starts from and the collect step excludes. |
 | `reports_dir` | optional | Absolute path (a-z A-Z 0-9 _ . / -, no `..`) for step reports. Default: a folder Jarvis makes for the pipeline. |
 | `budget_usd` | optional | Number of at least 0. See [Escalation, caps and budget](#escalation-caps-and-budget). |
+| `auto_advance` | `false` | `true`: the server moves an item itself when its step agent ends with a clean `verified` report, and the arbiter gets no message. See [Auto-advance](#auto-advance). |
 | `escalate.same_failure` | 3 | The same failure signature on this many items pauses the pipeline. A signature that names no failure (empty, `none`, `none:none`, `n/a`) is ignored. |
 | `escalate.open_escalations` | 2 | No new item starts while this many items wait for you. |
 | `start` | required | Name of the first step. It must be an agent step. |
@@ -169,7 +171,7 @@ steps:
 
 - **Parking.** When the step ends, the server does not stop the agent. It parks it in the pool of that step if the agent is idle, the step has `reuse`, the move does not go to `escalate`, and no limit is hit: `items` items served, `tokens` of context, and `usd` of spend if set. A `failed` verdict also parks, unless it leads to `escalate`. The pool of a step holds at most `pool` agents, and parked agents count toward the cap of live agents.
 - **Stopped or deleted.** A parked agent that the user stops or deletes leaves the pool at once (reason `rotated`) and holds no slot.
-- **Taking.** An item that enters the step takes a parked agent of the same model, effort and `system_prompt` (an agent with the text does not serve a step without it, nor the reverse) that is idle. The server sends it a message that says a new item starts, the previous item is closed, and where to work, followed by the step prompt (never the `system_prompt`: the agent has it from its start). Such an agent is not a new start: it does not count toward the cap on started agents, and an item that a parked agent can take is held back by neither the cap on started agents nor the cap on live agents. One parked agent takes one item: a second new item in the same refill needs a new agent and meets the caps. If the message to the parked agent fails, the new agent must pass the caps too.
+- **Taking.** An item that enters the step takes a parked agent of the same model, effort and `system_prompt` (an agent with the text does not serve a step without it, nor the reverse) that is idle. The server sends it a message that says a new item starts, the previous item is closed and its files are not to be read or changed, which folder is the working directory for repository changes (paths and scripts named in the task or system prompt stay allowed, including where they write their output), followed by the step prompt (never the `system_prompt`: the agent has it from its start). Such an agent is not a new start: it does not count toward the cap on started agents, and an item that a parked agent can take is held back by neither the cap on started agents nor the cap on live agents. One parked agent takes one item: a second new item in the same refill needs a new agent and meets the caps. If the message to the parked agent fails, the new agent must pass the caps too.
 - **Rotation.** A parked agent that reached a limit is stopped instead, and the log gets `pipeline_agent_released` with reason `rotated`.
 - **Fresh agent.** A retry (`retry: true` after a restart, `resolve`) and a step that runs again right after it failed (`failed -> same step`) always get a new agent: the agent that failed is stopped and the pool is not used.
 - **Cross-item reuse needs `workdir: none`.** The worktree of an item goes when the item ends. With `workdir: item` a parked agent only takes back the same item (a loop such as code, review, code again) and is released when the item reaches `done` or `skip`.
@@ -208,6 +210,17 @@ steps:
 - **Panel and status.** The panel row of an item in line reads `In line for <step>` in amber with no agent, and the status table says `in line` or `in line (blocked by <id>)`. Such an item does not count as retrying.
 
 ![Pipeline ultimate with a serial step: the first item is in work with its agent, the two items behind it are in line (amber)](https://raw.githubusercontent.com/ARostovsky/jarvis/main/docs/screenshots/pipeline-queue.png)
+
+## Auto-advance
+
+With `auto_advance: true` the server calls the same move as `pipeline_advance` with verdict `verified`, so the arbiter spends no turn on the mechanical case. It happens only when all of this holds, else the arbiter gets the report as before:
+
+- the report starts with `VERDICT: verified`, is not `TRUNCATED` and has no `[server gate FAILED ...]` line;
+- the report has no `SIGNATURE:` line that names a failure (empty, `none` and `n/a` are fine);
+- the step is an agent step, `on.verified` names another agent step, and the dry run of the move (with its cost) would not escalate, pause or hit a cap. A move to `done` or `skip` (the last step) and a move to a watch step (it needs the `REF` the arbiter names) are left to the arbiter;
+- the pipeline is running.
+
+The server passes the `REPORT:` and `REF:` lines of the report on, logs a `pipeline_auto_advanced` event after the `pipeline_moved` event, and shows the move in the panel. When the move itself causes something the arbiter must know (an escalation or pause of another item, for example a refill that could not start its agent), the report still goes to the arbiter with that text added. The arbiter never gets the clean reports, so it must not wait for them. A later `pipeline_advance` call from the arbiter for the same item and agent returns `ok: ... already advanced by the server` and changes nothing, also after a restart. Partial, failed and escalated items still go to the arbiter.
 
 ## Watch steps
 
@@ -373,4 +386,4 @@ steps:
 - The budget counts only step agents and intake agents. The arbiter's own spend is not in it.
 - The collect step needs a git identity (`user.name`, `user.email`) in the project repo. Without it the item escalates; set them and answer with `retry`.
 - The spec is a snapshot. An edit of the file changes nothing until `reload`.
-- Jarvis does not parse the report lines (`REF`, `REPORT`, `SIGNATURE`, `ITEM`): the arbiter copies them, and the server checks only the `ref` of a watch step.
+- Jarvis does not parse the report lines (`REF`, `REPORT`, `SIGNATURE`, `ITEM`): the arbiter copies them, and the server checks only the `ref` of a watch step. The one exception is `auto_advance` (see [Auto-advance](#auto-advance)), which reads `REPORT`, `REF` and `SIGNATURE` of a clean `verified` report.
