@@ -46,7 +46,7 @@ One JSON object on stdout, exit code 0; a non-zero exit fails the poll and the l
 | `label` | required text, max 80 |
 | `value` | finite number, text (max 200; 1000 with `text: true`) or `null`; anything else becomes `null` |
 | `group`, `unit` | optional text, max 60 and 16 |
-| `state` | `ok`, `warn` or `bad`: colors a text value |
+| `state` | `ok`, `warn` or `bad`: colors a text value as a chip, and a number as a tile (see below). The script decides the level from its own thresholds |
 | `range` | `[min, max]`: scale of the graph (default: min and max of the history) |
 | `text` | `true`: a text value is shown as plain text, not a chip |
 | `default` | `false`: hidden until the user shows it |
@@ -54,17 +54,24 @@ One JSON object on stdout, exit code 0; a non-zero exit fails the poll and the l
 
 Numbers get a graph (at most 60 points: the newest 30 raw, older ones averaged), texts and `null` do not. A bad field is dropped or nulled with a warning (the panel status holds the warnings), unknown fields are ignored. Keep it free of secrets: it is shown and kept for 24 hours.
 
+## Levels on numbers
+
+A number with `state` gets a colored accent bar on its tile, a colored number and sparkline: `ok` green, `warn` amber, `bad` red (only `bad` also tints the tile). Color is the only visible signal; the level (`ok`, `warn`, `crit`) is in the tooltip and the accessible name. A number without `state` stays neutral, and a failed or stale card shows no levels. The script applies its own thresholds:
+
+```sh
+cpu=34; state=ok; [ "$cpu" -ge 70 ] && state=warn; [ "$cpu" -ge 90 ] && state=bad
+printf '{"schema":1,"metrics":[{"id":"cpu","label":"CPU","value":%s,"unit":"%%","state":"%s"}]}' "$cpu" "$state"
+```
+
 ## The panel
 
-One card per source with its state edge, source name (hover it for the script file) and time of the last good poll; groups; a value with a graph per number, a chip per text. **Graphs** hides all graphs. Group headers are hidden by default, so the metrics of a card flow as one list (one grid on a wide panel) in the order of the script; the **Group headers** box under Metrics in the Panels menu shows them again (one preference for all workspaces, `localStorage` key `jarvis.metricsGroups`). The dots button in the header (with the count of hidden metrics) and the `N of M shown` link of a card open a filter: tick groups or single metrics (a click on a group row selects all its metrics, a right click clears them; this works with the group headers off too), search by label, **Show all**, **Reset to defaults**. Only differences from the script defaults are stored, per workspace, in the browser (`localStorage` key `jarvis.metrics.<workspace>.metrics`). `always` metrics cannot be hidden. Cards and tiles can be reordered by drag (grip on the card header, a whole tile or row) or `Alt`+arrow keys on a focused grip; **Reset order** in the dots menu undoes it. The order is stored per workspace in the browser (`localStorage` key `jarvis.metricsOrder.<workspace>`, ids only: `{ "s": [source names], "m": { "<source>": [metric ids] } }`); sources and metrics the user has not ordered (new ones) follow the ordered ones in the order of the script, ids that no longer exist are ignored. With group headers on, a metric stays in its group and the order applies within it.
+One card per source with its state edge, source name (hover it for the script file) and time of the last good poll; groups; a value with a graph per number, a chip per text. **Graphs** hides all graphs. Group headers are hidden by default, so the metrics of a card flow as one list (one grid on a wide panel) in the order of the script; the **Group headers** box under Metrics in the Panels menu shows them again (one preference for all workspaces, `localStorage` key `jarvis.metricsGroups`). The dots button in the header (with the count of hidden metrics) opens a filter: tick groups or single metrics (a click on a group row selects all its metrics, a right click clears them; this works with the group headers off too), search by label, **Show all**, **Reset to defaults**. Only differences from the script defaults are stored, per workspace, in the browser (`localStorage` key `jarvis.metrics.<workspace>.metrics`). `always` metrics cannot be hidden. Cards and tiles can be reordered by drag (grip on the card header, a whole tile or row) or `Alt`+arrow keys on a focused grip; **Reset order** in the dots menu undoes it. The order is stored per workspace in the browser (`localStorage` key `jarvis.metricsOrder.<workspace>`, ids only: `{ "s": [source names], "m": { "<source>": [metric ids] } }`); sources and metrics the user has not ordered (new ones) follow the ordered ones in the order of the script, ids that no longer exist are ignored. With group headers on, a metric stays in its group and the order applies within it.
 
 In a wide panel the metrics of a card lay out as a grid of tiles (label and value on top, graph under them); a narrow panel shows one column.
 
 ![The Metrics panel with two sources: a kubernetes cluster (nodes, pods, resources) and a web service (traffic, latency, health), each value with a graph of its history](https://raw.githubusercontent.com/ARostovsky/jarvis/main/docs/screenshots/metrics-panel.png)
 
-The filter of one card (the `N of M shown` link) lists the groups and metrics of that source; the dots button in the header does the same for all sources:
-
-![The filter of the web-service card open beside the panel: groups Traffic, Latency and Health with a checkbox per metric](https://raw.githubusercontent.com/ARostovsky/jarvis/main/docs/screenshots/metrics-filter-card.png)
+The filter lists every source with its groups and metrics, each with a checkbox:
 
 ![The filter of the whole panel from the dots button: every source with its groups and metrics](https://raw.githubusercontent.com/ARostovsky/jarvis/main/docs/screenshots/metrics-filter-global.png)
 
